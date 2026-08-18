@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fresh HMR Week 2026 - 현장 실행 & 리스크 체크리스트</title>
+  <style>
+    :root {
+      --primary-navy: #0F243E;
+      --navy-light: #1A365D;
+      --accent-blue: #1F497D;
+      --bright-blue: #2E74B5;
+      --bg-slate: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+      
+      --status-green: #16A34A;
+      --status-green-bg: #F0FDF4;
+      --status-amber: #D97706;
+      --status-amber-bg: #FFFBEB;
+      --status-red: #DC2626;
+      --status-red-bg: #FEF2F2;
+
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(15, 36, 62, 0.08);
+      --shadow-lg: 0 10px 25px rgba(15, 36, 62, 0.12);
+      
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-slate);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    /* Container Layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header Styling */
+    header {
+      background-color: var(--primary-navy);
+      color: #FFFFFF;
+      padding: 24px 0 20px 0;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand-title h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title .badge {
+      background: var(--bright-blue);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      vertical-align: middle;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+
+    /* D-Day Counter */
+    .dday-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      text-align: right;
+      backdrop-filter: blur(5px);
+    }
+
+    .dday-title {
+      font-size: 11px;
+      color: #CBD5E1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .dday-clock {
+      font-size: 18px;
+      font-weight: 700;
+      color: #38BDF8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Store Filter Tabs */
+    .store-filter {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .store-tab {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #E2E8F0;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .store-tab.active {
+      background: #FFFFFF;
+      color: var(--primary-navy);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    /* Dashboard & Gauge Section */
+    .dashboard {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .progress-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-navy);
+    }
+
+    .progress-percent {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--bright-blue);
+    }
+
+    .progress-bar-bg {
+      background-color: #E2E8F0;
+      height: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--status-amber);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s;
+    }
+
+    .progress-stats-summary {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Category Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-mini-card {
+      background: #F1F5F9;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 4px solid var(--bright-blue);
+    }
+
+    .stat-mini-card.completed {
+      border-left-color: var(--status-green);
+    }
+
+    .mini-title {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .mini-val {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--primary-navy);
+    }
+
+    /* Section Titles */
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin: 32px 0 16px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background-color: var(--bright-blue);
+      border-radius: 2px;
+    }
+
+    /* Risk Matrix Panel */
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .risk-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--status-red);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .risk-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .risk-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-navy);
+    }
+
+    .risk-badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      background: var(--status-red-bg);
+      color: var(--status-red);
+    }
+
+    .risk-desc {
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .risk-jump-btn {
+      align-self: flex-start;
+      background: none;
+      border: 1px solid var(--bright-blue);
+      color: var(--bright-blue);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .risk-jump-btn:hover {
+      background: var(--bright-blue);
+      color: #FFFFFF;
+    }
+
+    /* Action Checklist Items */
+    .checklist-group {
+      margin-bottom: 24px;
+    }
+
+    .group-header {
+      background: #EDF2F7;
+      padding: 12px 16px;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      font-weight: 700;
+      color: var(--primary-navy);
+      font-size: 15px;
+      border: 1px solid var(--border-color);
+      border-bottom: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .checklist-items {
+      border: 1px solid var(--border-color);
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      background: var(--card-bg);
+      overflow: hidden;
+    }
+
+    .item-card {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-color);
+      transition: background 0.2s;
+    }
+
+    .item-card:last-child {
+      border-bottom: none;
+    }
+
+    .item-card.checked {
+      background: #F8FAFC;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .custom-checkbox {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      cursor: pointer;
+      accent-color: var(--status-green);
+      flex-shrink: 0;
+    }
+
+    .item-content {
+      flex: 1;
+    }
+
+    .item-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-navy);
+    }
+
+    .item-card.checked .item-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .meta-tags {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .tag-assignee {
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    .tag-deadline {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .tag-status {
+      background: #E2E8F0;
+      color: #475569;
+    }
+
+    .tag-status.done {
+      background: var(--status-green-bg);
+      color: var(--status-green);
+    }
+
+    .item-desc-list {
+      font-size: 13px;
+      color: var(--text-main);
+      padding-left: 18px;
+      margin-bottom: 10px;
+    }
+
+    .item-desc-list li {
+      margin-bottom: 3px;
+    }
+
+    .item-memo-area {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .memo-input {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 13px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #F8FAFC;
+      transition: all 0.2s;
+    }
+
+    .memo-input:focus {
+      outline: none;
+      border-color: var(--bright-blue);
+      background: #FFFFFF;
+    }
+
+    .checked-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    /* FAQ Accordion */
+    .faq-accordion {
+      margin-top: 14px;
+      border-top: 1px dashed var(--border-color);
+      padding-top: 12px;
+    }
+
+    .faq-toggle-btn {
+      background: #F1F5F9;
+      border: none;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-content {
+      display: none;
+      padding: 12px 6px;
+      font-size: 13px;
+    }
+
+    .faq-content.open {
+      display: block;
+    }
+
+    .faq-item {
+      margin-bottom: 10px;
+      background: #FAF5FF;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid #8B5CF6;
+    }
+
+    .faq-q {
+      font-weight: 700;
+      color: #6B21A8;
+      margin-bottom: 4px;
+    }
+
+    .faq-a {
+      color: #374151;
+    }
+
+    /* Compliance Gate */
+    .compliance-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      border: 2px solid var(--status-red);
+      box-shadow: var(--shadow-md);
+    }
+
+    .compliance-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--status-red);
+      margin-bottom: 16px;
+    }
+
+    .compliance-rules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .rule-box {
+      background: var(--status-red-bg);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #991B1B;
+    }
+
+    .rule-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--status-red);
+      cursor: pointer;
+    }
+
+    .pledge-form {
+      background: #F8FAFC;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .pledge-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .pledge-btn {
+      background: var(--status-red);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .pledge-btn:hover {
+      background: #B91C1C;
+    }
+
+    .pledge-btn:disabled {
+      background: #9CA3AF;
+      cursor: not-allowed;
+    }
+
+    .pledged-badge-container {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--status-green-bg);
+      border: 1px solid var(--status-green);
+      border-radius: var(--radius-sm);
+      color: var(--status-green);
+      font-weight: 700;
+      display: none;
+      text-align: center;
+    }
+
+    /* Emergency Escalation Protocol */
+    .escalation-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .flow-step {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      position: relative;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      background: var(--primary-navy);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px auto;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .hotline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .hotline-card {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hotline-info .dept {
+      font-size: 12px;
+      color: #1D4ED8;
+      font-weight: 600;
+    }
+
+    .hotline-info .phone {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-navy);
+      margin-top: 2px;
+    }
+
+    .hotline-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-action {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-action:hover {
+      background: #F1F5F9;
+    }
+
+    /* Utilities Toolbar */
+    .utility-toolbar {
+      margin-top: 32px;
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .utility-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-util {
+      background: var(--primary-navy);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-util:hover {
+      opacity: 0.9;
+    }
+
+    .btn-util-danger {
+      background: var(--status-red);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      top:0; left:0; right:0; bottom:0;
+      background: rgba(15, 36, 62, 0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 24px;
+      width: 90%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 10px;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: var(--text-main);
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-modal-cancel {
+      background: #E2E8F0;
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-modal-confirm {
+      background: var(--status-red);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary-navy);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      z-index: 1100;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print Specific Styles */
+    @media print {
+      header, .store-filter, .risk-jump-btn, .utility-toolbar, .memo-input, .hotline-actions, .faq-toggle-btn {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF;
+        color: #000000;
+        padding: 0;
+      }
+      .container {
+        max-width: 100%;
+      }
+      .card, .item-card, .checklist-items {
+        box-shadow: none !important;
+        border: 1px solid #000 !important;
+      }
+      .faq-content {
+        display: block !important;
+      }
+      .print-memo-text {
+        display: block !important;
+        font-size: 12px;
+        font-style: italic;
+        margin-top: 4px;
+      }
+    }
+
+    .print-memo-text {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand-title">
+          <h1>
+            Fresh HMR Week 2026
+            <span class="badge">신세계리테일랩</span>
+          </h1>
+          <p class="subtitle">냉장 간편식 6종 프로모션 현장 실행 & 리스크 점검 웹앱</p>
+        </div>
+        <div class="dday-box">
+          <div class="dday-title">프로모션 개시까지 (2026.09.04)</div>
+          <div class="dday-clock" id="ddayClock">D-00일 00:00:00</div>
+        </div>
+      </div>
+
+      <!-- Store Filter Tabs -->
+      <div class="store-filter" id="storeFilterContainer">
+        <button class="store-tab active" data-store="all">전체 점포 (통합)</button>
+        <button class="store-tab" data-store="central">센트럴점</button>
+        <button class="store-tab" data-store="river">리버점</button>
+        <button class="store-tab" data-store="park">파크점</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- FR-1: Dashboard & Gauge -->
+    <section class="dashboard">
+      <div class="card">
+        <div class="progress-card-header">
+          <span class="progress-title">전체 실행 준비 완료율</span>
+          <span class="progress-percent" id="overallPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+        <div class="progress-stats-summary">
+          <span id="progressCountText">총 13개 항목 중 0개 완료</span>
+          <span id="selectedStoreLabel">현재 선택: 전체 점포</span>
+        </div>
+      </div>
+
+      <!-- Category Mini Stats -->
+      <div class="stats-grid" id="categoryStatsGrid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- FR-2: 5 Key Risk Matrix Panel -->
+    <h2 class="section-title">5대 핵심 현장 리스크 모니터링</h2>
+    <section class="risk-grid">
+      <div class="risk-card">
+        <div class="risk-header">
+          <span class="risk-title">1. 콜드체인 온도 이탈</span>
+          <span class="risk-badge">CRITICAL</span>
+        </div>
+        <p class="risk-desc">쇼케이스 온도 0~5℃ 미만 이탈 시 신선도 저하 및 고객 클레임 위험. (일 3회 점검 필수)</p>
+        <button class="risk-jump-btn" onclick="scrollToChecklist('chk-vmd-2')">연관 점검 항목 이동 &rarr;</button>
+      </div>
+
+      <div class="risk-card">
+        <div class="risk-header">
+          <span class="risk-title">2. 결품 및 폐기율 폭증</span>
+          <span class="risk-badge">HIGH</span>
+        </div>
+        <p class="risk-desc">초도 물량 50% 선 입고 후 일일 동적 발주 미이행 시 품절 차질 또는 과다 폐기 발생.</p>
+        <button class="risk-jump-btn" onclick="scrollToChecklist('chk-scm-1')">연관 점검 항목 이동 &rarr;</button>
+      </div>
+
+      <div class="risk-card">
+        <div class="risk-header">
+          <span class="risk-title">3. 프로모션 예산 초과</span>
+          <span class="risk-badge">HIGH</span>
+        </div>
+        <p class="risk-desc">할인 예산 800만원 소진율 85%(680만원) 초과 시 본사 비상 알림 및 수량 제어 필요.</p>
+        <button class="risk-jump-btn" onclick="scrollToChecklist('chk-pos-3')">연관 점검 항목 이동 &rarr;</button>
+      </div>
+
+      <div class="risk-card">
+        <div class="risk-header">
+          <span class="risk-title">4. POS 오고지 및 실결제 오류</span>
+          <span class="risk-badge">CRITICAL</span>
+        </div>
+        <p class="risk-desc">ERP 단가 오류 및 다다익선(2개 10% 할인) 미적용에 따른 가격 불일치 민원 방지.</p>
+        <button class="risk-jump-btn" onclick="scrollToChecklist('chk-pos-1')">연관 점검 항목 이동 &rarr;</button>
+      </div>
+
+      <div class="risk-card">
+        <div class="risk-header">
+          <span class="risk-title">5. 현장 인력 공백 & 임의 보상</span>
+          <span class="risk-badge">MEDIUM</span>
+        </div>
+        <p class="risk-desc">피크타임 전담 인력 미배치 및 매장 매니저의 임의 고객 상품권 지급 행위 금지.</p>
+        <button class="risk-jump-btn" onclick="scrollToChecklist('chk-staff-1')">연관 점검 항목 이동 &rarr;</button>
+      </div>
+    </section>
+
+    <!-- FR-3: 5 Action Checklist Categories -->
+    <h2 class="section-title">5대 영역별 현장 실행 체크리스트</h2>
+    <section id="checklistContainer">
+      <!-- Dynamically generated checklist groups -->
+    </section>
+
+    <!-- FR-4: Compliance Gate -->
+    <h2 class="section-title">4대 컴플라이언스 서약 게이트 (Compliance Gate)</h2>
+    <section class="compliance-card">
+      <div class="compliance-header">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <h3 style="font-size: 16px; font-weight: 700;">현장 점검 책임자 4대 절대 금지 수칙 서약</h3>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+        프로모션의 공정하고 안전한 운영을 위해 아래 4개 수칙을 확인하고 모두 체크한 후 서약해 주십시오.
+      </p>
+
+      <div class="compliance-rules">
+        <label class="rule-box">
+          <input type="checkbox" class="rule-checkbox" id="rule1" onchange="checkRuleState()">
+          1. POS 및 행사가격 임의 변경 금지
+        </label>
+        <label class="rule-box">
+          <input type="checkbox" class="rule-checkbox" id="rule2" onchange="checkRuleState()">
+          2. 고객 보상/상품권 임의 약속 금지
+        </label>
+        <label class="rule-box">
+          <input type="checkbox" class="rule-checkbox" id="rule3" onchange="checkRuleState()">
+          3. 외부 개인메일 보고서 발송 금지
+        </label>
+        <label class="rule-box">
+          <input type="checkbox" class="rule-checkbox" id="rule4" onchange="checkRuleState()">
+          4. 점검 기록 및 데이터 임의 삭제 금지
+        </label>
+      </div>
+
+      <div class="pledge-form">
+        <input type="text" id="pledgeDept" class="pledge-input" placeholder="소속 (예: 센트럴점 식품팀)">
+        <input type="text" id="pledgeName" class="pledge-input" placeholder="성명 (예: 홍길동 매니저)">
+        <button id="pledgeBtn" class="pledge-btn" disabled onclick="submitPledge()">서약 최종 완료</button>
+      </div>
+
+      <div id="pledgedBadge" class="pledged-badge-container">
+        <span id="pledgedInfoText">✓ 서약 완료: 소속 - 성명 (서약시각)</span>
+      </div>
+    </section>
+
+    <!-- FR-5: Emergency Escalation & Hotlines -->
+    <h2 class="section-title">비상 에스컬레이션 프로토콜 & 핫라인</h2>
+    <section>
+      <div class="escalation-flow">
+        <div class="flow-step">
+          <div class="step-num">1</div>
+          <div class="step-title">1단계: 현장 1차 조치</div>
+          <div class="step-desc">온도이탈/결품 발생 즉시 매장 파트장 공유 및 쇼케이스 점검</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">2</div>
+          <div class="step-title">2단계: 핫라인 보고</div>
+          <div class="step-desc">15분 내 본사 담당 부서 긴급 유선 보고 및 상황 전달</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">3</div>
+          <div class="step-title">3단계: 대책반 지침</div>
+          <div class="step-desc">1시간 내 비상대책반(마케팅/SCM/전산) 대응 지침 수령 및 실행</div>
+        </div>
+      </div>
+
+      <div class="hotline-grid">
+        <div class="hotline-card">
+          <div class="hotline-info">
+            <div class="dept">마케팅 총괄 / 프로모션 파트</div>
+            <div class="phone">02-2135-1101</div>
+          </div>
+          <div class="hotline-actions">
+            <a href="tel:0221351101" class="btn-action">전화</a>
+            <button class="btn-action" onclick="copyText('02-2135-1101')">복사</button>
+          </div>
+        </div>
+
+        <div class="hotline-card">
+          <div class="hotline-info">
+            <div class="dept">SCM / 물류 긴급 배송 지원</div>
+            <div class="phone">02-2135-1102</div>
+          </div>
+          <div class="hotline-actions">
+            <a href="tel:0221351102" class="btn-action">전화</a>
+            <button class="btn-action" onclick="copyText('02-2135-1102')">복사</button>
+          </div>
+        </div>
+
+        <div class="hotline-card">
+          <div class="hotline-info">
+            <div class="dept">POS 전산 긴급 헬프데스크</div>
+            <div class="phone">02-2135-1103</div>
+          </div>
+          <div class="hotline-actions">
+            <a href="tel:0221351103" class="btn-action">전화</a>
+            <button class="btn-action" onclick="copyText('02-2135-1103')">복사</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FR-6: Utility Toolbar -->
+    <section class="utility-toolbar">
+      <div style="font-size: 13px; font-weight: 700; color: var(--primary-navy);">
+        데이터 관리 및 보고 유틸리티
+      </div>
+      <div class="utility-btns">
+        <button class="btn-util" onclick="copyReportToClipboard()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+          보고용 텍스트 복사
+        </button>
+        <button class="btn-util" onclick="exportJSON()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          JSON 백업
+        </button>
+        <button class="btn-util" onclick="window.print()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          인쇄 / PDF 저장
+        </button>
+        <button class="btn-util btn-util-danger" onclick="openResetModal()">
+          초기화
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Confirm Reset Modal -->
+  <div class="modal-overlay" id="resetModal">
+    <div class="modal-card">
+      <div class="modal-title">점검 데이터 초기화</div>
+      <div class="modal-body">
+        저장된 모든 체크 상태, 점검 메모, 컴플라이언스 서약 데이터가 삭제됩니다. 정말 초기화하시겠습니까?
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" onclick="closeResetModal()">취소</button>
+        <button class="btn-modal-confirm" onclick="confirmResetData()">초기화 실행</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Element -->
+  <div class="toast" id="toast">알림 메시지</div>
+
+  <script>
+    /* ==========================================================================
+       DATA STRUCTURE & MASTER DATA (PRD Specification)
+       ========================================================================== */
+    const MASTER_CHECKLIST = [
+      // Category 1: Store Operations & VMD
+      {
+        id: "chk-vmd-1",
+        category: "vmd",
+        categoryTitle: "1. 점포 운영 및 VMD",
+        title: "진열 위치 및 VMD 연출물 설치",
+        description: [
+          "센트럴점: 출입구 메인 엔드캡 최우선 배치 및 전용 POP 게시",
+          "리버점: 식품관 중앙 쇼케이스 배치 및 다다익선 10% 스티커 부착",
+          "파크점: 냉장 간편식 보조 매대 추가 설치 및 가격 고지물 검증"
+        ],
+        assignee: "각 점포 점장",
+        deadline: "D-7 (08/28)",
+        applicableStores: ["central", "river", "park"]
+      },
+      {
+        id: "chk-vmd-2",
+        category: "vmd",
+        categoryTitle: "1. 점포 운영 및 VMD",
+        title: "콜드체인 쇼케이스 온도 0~5℃ 점검",
+        description: [
+          "매일 오전 09시, 14시, 18시 3회 온도 측정 및 기록",
+          "센트럴점/파크점 쇼케이스 냉기 분출구 센서 정상 작동 확인"
+        ],
+        assignee: "시설 매니저",
+        deadline: "상시 (일 3회)",
+        applicableStores: ["central", "river", "park"]
+      },
+      {
+        id: "chk-vmd-3",
+        category: "vmd",
+        categoryTitle: "1. 점포 운영 및 VMD",
+        title: "시식대 설치 및 위생 가이드 준수 (센트럴/리버)",
+        description: [
+          "센트럴점/리버점 주말 시식 행사대 설치 및 전용 집기 소독",
+          "시식 요원 위생모, 마스크 착용 및 보건증 사전 검증 완료"
+        ],
+        assignee: "식품 파트장",
+        deadline: "D-1 (09/03)",
+        applicableStores: ["central", "river"]
+      },
+
+      // Category 2: Pricing & POS Systems
+      {
+        id: "chk-pos-1",
+        category: "pos",
+        categoryTitle: "2. 가격표 및 POS 전산",
+        title: "ERP 행사 단가 및 다다익선 10% 자동 할인 검증",
+        description: [
+          "6종 상품 중 동종/이종 2개 이상 구매 시 10% 자동 할인 룰 테스트",
+          "전자가격표(ESL) 및 종이 가격표 행사가격 명확성 점검"
+        ],
+        assignee: "전산팀",
+        deadline: "D-3 (09/01)",
+        applicableStores: ["central", "river", "park"]
+      },
+      {
+        id: "chk-pos-2",
+        category: "pos",
+        categoryTitle: "2. 가격표 및 POS 전산",
+        title: "4개 실결제 시나리오 사전 테스트",
+        description: [
+          "시나리오 A: 단품 1개 구매 (정가 결제 확인)",
+          "시나리오 B: 동일 품목 2개 구매 (10% 할인 적용 확인)",
+          "시나리오 C: 교차 품목 3개 구매 (전체 10% 할인 적용 확인)",
+          "시나리오 D: 타 쿠폰 중복 적용 시 차단 또는 정상 연동 테스트"
+        ],
+        assignee: "전산 매니저",
+        deadline: "D-1 (09/03 17:00)",
+        applicableStores: ["central", "river", "park"]
+      },
+      {
+        id: "chk-pos-3",
+        category: "pos",
+        categoryTitle: "2. 가격표 및 POS 전산",
+        title: "예산 800만원 소진율 모니터링 알림 설정",
+        description: [
+          "할인 지원 예산 800만원 중 85%(680만원) 도달 시 본사 마케팅팀 자동 알림 등록"
+        ],
+        assignee: "마케팅전략팀",
+        deadline: "D-2 (09/02)",
+        applicableStores: ["central", "river", "park"]
+      },
+
+      // Category 3: SCM & Logistics
+      {
+        id: "chk-scm-1",
+        category: "scm",
+        categoryTitle: "3. 협력사 공급망 및 물류",
+        title: "6종 냉장 간편식 초도 물량 50% 입고 완료",
+        description: [
+          "센트럴점/리버점/파크점 물류센터 1차 수송 물량 전 수량 검수",
+          "유통기한 잔여 70% 이상 신선 제품으로 구성 확인"
+        ],
+        assignee: "SCM 바이어",
+        deadline: "D-2 (09/02)",
+        applicableStores: ["central", "river", "park"]
+      },
+      {
+        id: "chk-scm-2",
+        category: "scm",
+        categoryTitle: "3. 협력사 공급망 및 물류",
+        title: "일일 동적 발주(Dynamic Ordering) 체계 가동",
+        description: [
+          "매일 16시 판매 데이터 기반 2차/3차 입고량 가변 조정 로직 점검",
+          "결품 예상 품목 협력사 즉시 비상 발주 핫라인 공유"
+        ],
+        assignee: "SCM 담당자",
+        deadline: "D-1 (09/03)",
+        applicableStores: ["central", "river", "park"]
+      },
+      {
+        id: "chk-scm-3",
+        category: "scm",
+        categoryTitle: "3. 협력사 공급망 및 물류",
+        title: "백룸(Backroom) 예비 냉장 보관 공간 확보",
+        description: [
+          "매장 후방 냉장창고 내 행사 상품 전용 파레트 구역 파란색 구획 표시"
+        ],
+        assignee: "물류 매니저",
+        deadline: "D-3 (09/01)",
+        applicableStores: ["central", "river", "park"]
+      },
+
+      // Category 4: Staff & Resource
+      {
+        id: "chk-staff-1",
+        category: "staff",
+        categoryTitle: "4. 현장 직원 안내 및 인력 배치",
+        title: "피크타임 전담 매니저 및 보조 인력 배치",
+        description: [
+          "11:30~13:30 / 17:30~19:30 피크시간대 매대 전담 인력 최소 2명 상주",
+          "아르바이트 및 현장 대행 스태프 사전 교육 실시"
+        ],
+        assignee: "점포 지원팀",
+        deadline: "D-2 (09/02)",
+        applicableStores: ["central", "river", "park"]
+      },
+
+      {
+        id: "chk-staff-2",
+        category: "staff",
+        categoryTitle: "4. 현장 직원 안내 및 인력 배치",
+        title: "행사 내용 및 다다익선 혜택 직원 교육",
+        description: [
+          "교차 구매 시에도 10% 할인이 적용됨을 캐셔 및 매대 직원 전원 숙지"
+        ],
+        assignee: "교육 담당자",
+        deadline: "D-1 (09/03)",
+        applicableStores: ["central", "river", "park"]
+      },
+      {
+        id: "chk-staff-3",
+        category: "staff",
+        categoryTitle: "4. 현장 직원 안내 및 인력 배치",
+        title: "비상 상황 조치 메뉴얼 책자 매대 비치",
+        description: [
+          "POS 오류, 온도 이상, 고객 불만 발생 시 핫라인 번호 포함 안내서 비치"
+        ],
+        assignee: "현장 매니저",
+        deadline: "D-1 (09/03)",
+        applicableStores: ["central", "river", "park"]
+      },
+
+      // Category 5: Customer Service & FAQ
+      {
+        id: "chk-cs-1",
+        category: "cs",
+        categoryTitle: "5. 고객 FAQ 및 CS 응대",
+        title: "고객용 안내 POP 및 FAQ 가이드 준비",
+        description: [
+          "2개 이상 구매 시 자동 10% 할인 조건 명시 및 타 쿠폰 중복 가능 여부 안내"
+        ],
+        assignee: "CS 매니저",
+        deadline: "D-2 (09/02)",
+        applicableStores: ["central", "river", "park"]
+      },
+      {
+        id: "chk-cs-2",
+        category: "cs",
+        categoryTitle: "5. 고객 FAQ 및 CS 응대",
+        title: "고객 불만 응대 스크립트 숙지 및 FAQ 모듈 제공",
+        description: [
+          "품절 시 대응 스크립트: '금일 준비 수량이 소진되어 내일 오전 10시 재입고 예정입니다'",
+          "하단 현장 FAQ 모듈 참조"
+        ],
+        assignee: "CS 파트장",
+        deadline: "D-1 (09/03)",
+        applicableStores: ["central", "river", "park"],
+        hasFaq: true
+      }
+    ];
+
+    const FAQ_DATA = [
+      {
+        q: "Q1. 6종 상품 중 서로 다른 종류를 1개씩 섞어서 2개를 사도 10% 할인이 되나요?",
+        a: "네, 교차 구매(Mix & Match) 시에도 동일하게 2개 이상 구매 시 전체 금액의 10% 할인이 적용됩니다."
+      },
+      {
+        q: "Q2. 신세계 포인트 적립이나 타 할인 쿠폰과 중복 적용이 가능한가요?",
+        a: "신세계 포인트 적립은 정상 적용되며, 타 개별 상품 할인 쿠폰과는 중복 적용이 제한될 수 있습니다."
+      },
+      {
+        q: "Q3. 매장에 상품이 품절되었을 때 고객이 예약이나 대기 신청을 요구하면 어떻게 하나요?",
+        a: "신선식품 특성상 개별 대기 예약은 불가하며, 다음 날 오전 10시 2차 입고 시 방문 부탁드린다고 정중히 안내합니다."
+      }
+    ];
+
+    /* ==========================================================================
+       APP STATE & STORAGE LOGIC
+       ========================================================================== */
+    const STORAGE_KEY = "shinsegae_hmr_checklist_2026_v1";
+
+    let appState = {
+      selectedStore: "all",
+      completedItems: {}, // { itemId: boolean }
+      memos: {},          // { itemId: string }
+      checkedTimes: {},   // { itemId: string (ISO/Date string) }
+      compliance: {
+        rules: { rule1: false, rule2: false, rule3: false, rule4: false },
+        dept: "",
+        name: "",
+        isPledged: false,
+        pledgedAt: ""
+      }
+    };
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          appState = { ...appState, ...JSON.parse(saved) };
+        } catch (e) {
+          console.error("Failed to parse stored state", e);
+        }
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    /* ==========================================================================
+       UI RENDER FUNCTIONS
+       ========================================================================== */
+    function initApp() {
+      loadState();
+      startDdayClock();
+      renderChecklist();
+      renderComplianceState();
+      updateDashboard();
+      setupStoreFilterListeners();
+    }
+
+    /* D-Day Timer */
+    function startDdayClock() {
+      const targetDate = new Date("2026-09-04T09:00:00").getTime();
+
+      function update() {
+        const now = new Date().getTime();
+        const diff = targetDate - now;
+
+        if (diff <= 0) {
+          document.getElementById("ddayClock").textContent = "PROMOTION LIVE!";
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        const hStr = String(hours).padStart(2, '0');
+        const mStr = String(minutes).padStart(2, '0');
+        const sStr = String(seconds).padStart(2, '0');
+
+        document.getElementById("ddayClock").textContent = `D-${days}일 ${hStr}:${mStr}:${sStr}`;
+      }
+
+      update();
+      setInterval(update, 1000);
+    }
+
+    /* Store Filter Listener Setup */
+    function setupStoreFilterListeners() {
+      const tabs = document.querySelectorAll(".store-tab");
+      tabs.forEach(tab => {
+        tab.addEventListener("click", (e) => {
+          tabs.forEach(t => t.classList.remove("active"));
+          e.target.classList.add("active");
+          
+          appState.selectedStore = e.target.getAttribute("data-store");
+          saveState();
+          
+          renderChecklist();
+          updateDashboard();
+        });
+      });
+    }
+
+    /* Filter checklist by selected store */
+    function getFilteredChecklist() {
+      if (appState.selectedStore === "all") {
+        return MASTER_CHECKLIST;
+      }
+      return MASTER_CHECKLIST.filter(item => 
+        item.applicableStores.includes(appState.selectedStore)
+      );
+    }
+
+    /* Render Main Checklist UI */
+    function renderChecklist() {
+      const container = document.getElementById("checklistContainer");
+      container.innerHTML = "";
+
+      const items = getFilteredChecklist();
+
+      // Group items by category
+      const categories = [
+        { id: "vmd", title: "1. 점포 운영 및 VMD" },
+        { id: "pos", title: "2. 가격표 및 POS 전산" },
+        { id: "scm", title: "3. 협력사 공급망 및 물류" },
+        { id: "staff", title: "4. 현장 직원 안내 및 인력 배치" },
+        { id: "cs", title: "5. 고객 FAQ 및 CS 응대" }
+      ];
+
+      categories.forEach(cat => {
+        const catItems = items.filter(i => i.category === cat.id);
+        if (catItems.length === 0) return;
+
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "checklist-group";
+
+        const completedCount = catItems.filter(i => appState.completedItems[i.id]).length;
+
+        groupDiv.innerHTML = `
+          <div class="group-header">
+            <span>${cat.title}</span>
+            <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">
+              (${completedCount}/${catItems.length} 완료)
+            </span>
+          </div>
+          <div class="checklist-items" id="group-items-${cat.id}"></div>
+        `;
+
+        container.appendChild(groupDiv);
+
+        const itemsBox = groupDiv.querySelector(`#group-items-${cat.id}`);
+
+        catItems.forEach(item => {
+          const isChecked = !!appState.completedItems[item.id];
+          const memoText = appState.memos[item.id] || "";
+          const timeText = appState.checkedTimes[item.id] || "";
+
+          const itemEl = document.createElement("div");
+          itemEl.className = `item-card ${isChecked ? 'checked' : ''}`;
+          itemEl.id = `item-card-${item.id}`;
+
+          const descHtml = item.description.map(d => `<li>${d}</li>`).join("");
+
+          let faqHtml = "";
+          if (item.hasFaq) {
+            const faqItemsHtml = FAQ_DATA.map(f => `
+              <div class="faq-item">
+                <div class="faq-q">${f.q}</div>
+                <div class="faq-a">${f.a}</div>
+              </div>
+            `).join("");
+
+            faqHtml = `
+              <div class="faq-accordion">
+                <button class="faq-toggle-btn" onclick="toggleFaq('faq-box-${item.id}')">
+                  <span>💡 현장 고객 응대 주요 FAQ 가이드 보기</span>
+                  <span>▼</span>
+                </button>
+                <div class="faq-content" id="faq-box-${item.id}">
+                  ${faqItemsHtml}
+                </div>
+              </div>
+            `;
+          }
+
+          itemEl.innerHTML = `
+            <div class="item-top">
+              <input type="checkbox" class="custom-checkbox" 
+                ${isChecked ? 'checked' : ''} 
+                onchange="toggleCheckItem('${item.id}', this.checked)"
+              />
+              <div class="item-content">
+                <div class="item-title-row">
+                  <span class="item-title">${item.title}</span>
+                  <div class="meta-tags">
+                    <span class="tag tag-assignee">담당: ${item.assignee}</span>
+                    <span class="tag tag-deadline">${item.deadline}</span>
+                    <span class="tag tag-status ${isChecked ? 'done' : ''}">
+                      ${isChecked ? '완료' : '미완료'}
+                    </span>
+                  </div>
+                </div>
+
+                <ul class="item-desc-list">
+                  ${descHtml}
+                </ul>
+
+                <div class="item-memo-area">
+                  <input type="text" class="memo-input" 
+                    placeholder="현장 점검 메모 및 특이사항 입력 (자동 저장)..." 
+                    value="${escapeHtml(memoText)}"
+                    oninput="handleMemoInput('${item.id}', this.value)"
+                  />
+                </div>
+                <div class="print-memo-text" id="print-memo-${item.id}">
+                  ${memoText ? '메모: ' + escapeHtml(memoText) : ''}
+                </div>
+                ${timeText ? `<div class="checked-time">최종 점검일시: ${timeText}</div>` : ''}
+
+                ${faqHtml}
+              </div>
+            </div>
+          `;
+
+          itemsBox.appendChild(itemEl);
+        });
+      });
+    }
+
+    /* FAQ Accordion Toggle */
+    function toggleFaq(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.toggle("open");
+      }
+    }
+
+    /* Toggle Checkbox Item */
+    function toggleCheckItem(id, isChecked) {
+      appState.completedItems[id] = isChecked;
+      
+      if (isChecked) {
+        const now = new Date();
+        appState.checkedTimes[id] = now.toLocaleString("ko-KR");
+      } else {
+        delete appState.checkedTimes[id];
+      }
+
+      saveState();
+
+      // UI updates
+      const card = document.getElementById(`item-card-${id}`);
+      if (card) {
+        if (isChecked) card.classList.add("checked");
+        else card.classList.remove("checked");
+      }
+
+      renderChecklist();
+      updateDashboard();
+    }
+
+    /* Debounce Memo Input */
+    let memoDebounceTimer = null;
+    function handleMemoInput(id, val) {
+      appState.memos[id] = val;
+      const printMemoEl = document.getElementById(`print-memo-${id}`);
+      if (printMemoEl) {
+        printMemoEl.textContent = val ? '메모: ' + val : '';
+      }
+
+      clearTimeout(memoDebounceTimer);
+      memoDebounceTimer = setTimeout(() => {
+        saveState();
+      }, 300);
+    }
+
+    /* Update Dashboard Progress & Mini Stats */
+    function updateDashboard() {
+      const items = getFilteredChecklist();
+      const total = items.length;
+      let completed = 0;
+
+      items.forEach(item => {
+        if (appState.completedItems[item.id]) completed++;
+      });
+
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      // Update ProgressBar & Percent
+      document.getElementById("overallPercent").textContent = `${percent}%`;
+      const fillBar = document.getElementById("progressBarFill");
+      fillBar.style.width = `${percent}%`;
+
+      if (percent <= 40) fillBar.style.backgroundColor = "var(--status-amber)";
+      else if (percent <= 80) fillBar.style.backgroundColor = "var(--bright-blue)";
+      else fillBar.style.backgroundColor = "var(--status-green)";
+
+      document.getElementById("progressCountText").textContent = `총 ${total}개 항목 중 ${completed}개 완료`;
+
+      const storeNames = { all: "전체 점포", central: "센트럴점", river: "리버점", park: "파크점" };
+      document.getElementById("selectedStoreLabel").textContent = `현재 선택: ${storeNames[appState.selectedStore]}`;
+
+      // Render Category Mini Stats
+      const statsGrid = document.getElementById("categoryStatsGrid");
+      statsGrid.innerHTML = "";
+
+      const categories = [
+        { id: "vmd", title: "VMD 및 운영" },
+        { id: "pos", title: "가격 & POS 전산" },
+        { id: "scm", title: "SCM 물류" },
+        { id: "staff", title: "인력 & 교육" },
+        { id: "cs", title: "고객 CS" }
+      ];
+
+      categories.forEach(cat => {
+        const catItems = items.filter(i => i.category === cat.id);
+        const catTotal = catItems.length;
+        const catDone = catItems.filter(i => appState.completedItems[i.id]).length;
+        const isAllDone = catTotal > 0 && catTotal === catDone;
+
+        const mini = document.createElement("div");
+        mini.className = `stat-mini-card ${isAllDone ? 'completed' : ''}`;
+        mini.innerHTML = `
+          <div class="mini-title">${cat.title}</div>
+          <div class="mini-val">${catDone} / ${catTotal}건</div>
+        `;
+        statsGrid.appendChild(mini);
+      });
+    }
+
+    /* Scroll to Checklist Item */
+    function scrollToChecklist(id) {
+      const el = document.getElementById(`item-card-${id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.style.transition = 'outline 0.3s';
+        el.style.outline = '3px solid var(--bright-blue)';
+        setTimeout(() => {
+          el.style.outline = 'none';
+        }, 1500);
+      }
+    }
+
+    /* ==========================================================================
+       FR-4: COMPLIANCE GATE LOGIC
+       ========================================================================== */
+    function checkRuleState() {
+      const r1 = document.getElementById("rule1").checked;
+      const r2 = document.getElementById("rule2").checked;
+      const r3 = document.getElementById("rule3").checked;
+      const r4 = document.getElementById("rule4").checked;
+
+      appState.compliance.rules = { rule1: r1, rule2: r2, rule3: r3, rule4: r4 };
+      saveState();
+
+      const btn = document.getElementById("pledgeBtn");
+      if (r1 && r2 && r3 && r4 && !appState.compliance.isPledged) {
+        btn.disabled = false;
+      } else {
+        btn.disabled = true;
+      }
+    }
+
+    function submitPledge() {
+      const dept = document.getElementById("pledgeDept").value.trim();
+      const name = document.getElementById("pledgeName").value.trim();
+
+      if (!dept || !name) {
+        showToast("소속과 성명을 모두 입력해 주세요.");
+        return;
+      }
+
+      appState.compliance.dept = dept;
+      appState.compliance.name = name;
+      appState.compliance.isPledged = true;
+      appState.compliance.pledgedAt = new Date().toLocaleString("ko-KR");
+
+      saveState();
+      renderComplianceState();
+      showToast("4대 금지 수칙 서약이 완료되었습니다.");
+    }
+
+    function renderComplianceState() {
+      const c = appState.compliance;
+      document.getElementById("rule1").checked = c.rules.rule1 || false;
+      document.getElementById("rule2").checked = c.rules.rule2 || false;
+      document.getElementById("rule3").checked = c.rules.rule3 || false;
+      document.getElementById("rule4").checked = c.rules.rule4 || false;
+
+      document.getElementById("pledgeDept").value = c.dept || "";
+      document.getElementById("pledgeName").value = c.name || "";
+
+      const btn = document.getElementById("pledgeBtn");
+      const badge = document.getElementById("pledgedBadge");
+      const infoText = document.getElementById("pledgedInfoText");
+
+      if (c.isPledged) {
+        btn.disabled = true;
+        btn.textContent = "서약 완료됨";
+        badge.style.display = "block";
+        infoText.textContent = `✓ 4대 수칙 서약 완료: ${c.dept} - ${c.name} (${c.pledgedAt})`;
+        
+        // Disable inputs
+        document.getElementById("pledgeDept").disabled = true;
+        document.getElementById("pledgeName").disabled = true;
+        document.querySelectorAll(".rule-checkbox").forEach(cb => cb.disabled = true);
+      } else {
+        badge.style.display = "none";
+        checkRuleState();
+      }
+    }
+
+    /* ==========================================================================
+       FR-6: UTILITIES & DATA MANAGEMENT
+       ========================================================================== */
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`번호가 복사되었습니다: ${text}`);
+        });
+      } else {
+        // Fallback
+        const input = document.createElement("input");
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        document.body.removeChild(input);
+        showToast(`번호가 복사되었습니다: ${text}`);
+      }
+    }
+
+    function copyReportToClipboard() {
+      const items = getFilteredChecklist();
+      const storeNames = { all: "전체 점포", central: "센트럴점", river: "리버점", park: "파크점" };
+      
+      let reportText = `[2026 신세계 HMR 프로모션 현장점검 리포트]\n`;
+      reportText += `점포: ${storeNames[appState.selectedStore]}\n`;
+      reportText += `일시: ${new Date().toLocaleString("ko-KR")}\n`;
+      reportText += `-------------------------------------------\n`;
+
+      let doneCount = 0;
+      items.forEach((item, idx) => {
+        const isDone = !!appState.completedItems[item.id];
+        if (isDone) doneCount++;
+        const statusStr = isDone ? "[완료]" : "[미완료]";
+        const memoStr = appState.memos[item.id] ? ` (메모: ${appState.memos[item.id]})` : "";
+        reportText += `${idx + 1}. ${statusStr} ${item.title}${memoStr}\n`;
+      });
+
+      reportText += `-------------------------------------------\n`;
+      reportText += `진행률: ${doneCount}/${items.length} (${Math.round((doneCount/items.length)*100)}%)\n`;
+      
+      if (appState.compliance.isPledged) {
+        reportText += `책임자 서약: 완료 (${appState.compliance.dept} ${appState.compliance.name})\n`;
+      } else {
+        reportText += `책임자 서약: 미완료\n`;
+      }
+
+      copyText(reportText);
+    }
+
+    function exportJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `Shinsegae_HMR_Checklist_Backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      showToast("백업 JSON 파일이 다운로드되었습니다.");
+    }
+
+    function openResetModal() {
+      document.getElementById("resetModal").classList.add("active");
+    }
+
+    function closeResetModal() {
+      document.getElementById("resetModal").classList.remove("active");
+    }
+
+    function confirmResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = {
+        selectedStore: "all",
+        completedItems: {},
+        memos: {},
+        checkedTimes: {},
+        compliance: {
+          rules: { rule1: false, rule2: false, rule3: false, rule4: false },
+          dept: "",
+          name: "",
+          isPledged: false,
+          pledgedAt: ""
+        }
+      };
+      
+      // Re-enable input forms
+      document.getElementById("pledgeDept").disabled = false;
+      document.getElementById("pledgeName").disabled = false;
+      document.querySelectorAll(".rule-checkbox").forEach(cb => cb.disabled = false);
+
+      closeResetModal();
+      initApp();
+      showToast("모든 데이터가 초기화되었습니다.");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /* Initialize Application on DOM Ready */
+    window.addEventListener("DOMContentLoaded", () => {
+      initApp();
+    });
+  </script>
+</body>
+</html>
